@@ -26,6 +26,15 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button[] locationButtons;
     [SerializeField] private TMP_Text[] locationButtonTexts;
 
+    [Header("Location Preview (Optional)")]
+    [SerializeField] private Image locationPreviewImage;
+    [SerializeField] private TMP_Text locationPreviewTitle;
+    [SerializeField] private TMP_Text locationPreviewSubtitle;
+
+    [Header("Difficulty")]
+    [SerializeField] private TMP_Text difficultyButtonText;
+    [SerializeField] private TMP_Text difficultyDescriptionText;
+
     private const string MaxUnlockedLocationKey = "MaxUnlockedLocation";
     private const string SelectedLocationKey = "SelectedLocation";
     private const string BestScorePrefix = "BestScore_Level_";
@@ -44,8 +53,65 @@ public class MainMenu : MonoBehaviour
 
         SetupLocationButtons();
         InitializeAudioSettings();
+        UpdateDifficultyButtonText();
         ShowMainPanel();
         UpdateLocationButtons();
+        UpdateLocationPreview(GetHighestPlayableLocation());
+    }
+
+    public GameDifficulty GetDifficulty()
+    {
+        return (GameDifficulty)Mathf.Clamp(PlayerPrefs.GetInt(GameManager2D.DifficultyKey, (int)GameDifficulty.Normal), 0, 2);
+    }
+
+    public void CycleDifficulty()
+    {
+        int next = ((int)GetDifficulty() + 1) % 3;
+        PlayerPrefs.SetInt(GameManager2D.DifficultyKey, next);
+        PlayerPrefs.Save();
+
+        UpdateDifficultyButtonText();
+        UpdateLocationButtons();
+    }
+
+    private void UpdateDifficultyButtonText()
+    {
+        GameDifficulty diff = GetDifficulty();
+
+        if (difficultyButtonText != null)
+        {
+            switch (diff)
+            {
+                case GameDifficulty.Tourist:
+                    difficultyButtonText.text = "Сложность: Турист (Сюжет)";
+                    break;
+                case GameDifficulty.Hard:
+                    difficultyButtonText.text = "Сложность: Мастер ТАУ";
+                    break;
+                default:
+                    difficultyButtonText.text = "Сложность: Обычная";
+                    break;
+            }
+        }
+
+        if (difficultyDescriptionText != null)
+        {
+            difficultyDescriptionText.outlineColor = new Color32(10, 10, 16, 235);
+            difficultyDescriptionText.outlineWidth = 0.22f;
+
+            switch (diff)
+            {
+                case GameDifficulty.Tourist:
+                    difficultyDescriptionText.text = "Все 10 локаций открыты. Медленное падение (0.8x), переход на следующий уровень в любой момент (N).";
+                    break;
+                case GameDifficulty.Hard:
+                    difficultyDescriptionText.text = "Высокая скорость (1.22x) и короткие предупреждения (0.85x) — испытание для быстрых рефлексов!";
+                    break;
+                default:
+                    difficultyDescriptionText.text = "Классический баланс: открывай локации за очки и собирай комбо Живого Света.";
+                    break;
+            }
+        }
     }
 
     private void InitializeAudioSettings()
@@ -163,6 +229,7 @@ public class MainMenu : MonoBehaviour
             settingsPanel.SetActive(false);
 
         UpdateLocationButtons();
+        UpdateLocationPreview(GetHighestPlayableLocation());
     }
 
     public void ShowLocationsPanel()
@@ -177,6 +244,7 @@ public class MainMenu : MonoBehaviour
             settingsPanel.SetActive(false);
 
         UpdateLocationButtons();
+        UpdateLocationPreview(GetHighestPlayableLocation());
     }
 
     public void PlaySelectedOrLastUnlockedLocation()
@@ -222,7 +290,7 @@ public class MainMenu : MonoBehaviour
         if (locationNumber > availableLocations)
             return false;
 
-        if (locationNumber > GetMaxUnlockedLocation())
+        if (GetDifficulty() != GameDifficulty.Tourist && locationNumber > GetMaxUnlockedLocation())
             return false;
 
         if (GetLevelData(locationNumber) == null)
@@ -233,7 +301,7 @@ public class MainMenu : MonoBehaviour
 
     private int GetHighestPlayableLocation()
     {
-        int maxUnlocked = GetMaxUnlockedLocation();
+        int maxUnlocked = GetDifficulty() == GameDifficulty.Tourist ? availableLocations : GetMaxUnlockedLocation();
 
         int highest = Mathf.Min(maxUnlocked, availableLocations);
 
@@ -271,7 +339,7 @@ public class MainMenu : MonoBehaviour
 
     private void UpdateLocationButtons()
     {
-        int maxUnlockedLocation = GetMaxUnlockedLocation();
+        int maxUnlockedLocation = GetDifficulty() == GameDifficulty.Tourist ? availableLocations : GetMaxUnlockedLocation();
         int selectedLocation = PlayerPrefs.GetInt(SelectedLocationKey, 0);
 
         for (int i = 0; i < locationButtons.Length; i++)
@@ -290,10 +358,28 @@ public class MainMenu : MonoBehaviour
 
             button.interactable = playable;
 
+            if (button.image != null && data != null)
+            {
+                Sprite thumb = data.menuPreviewImage != null ? data.menuPreviewImage : data.introImage;
+                if (thumb != null)
+                {
+                    button.image.sprite = thumb;
+                    button.image.type = Image.Type.Simple;
+                    button.image.preserveAspect = false;
+                    button.image.color = playable
+                        ? new Color(0.78f, 0.78f, 0.82f, 1f)
+                        : new Color(0.32f, 0.32f, 0.36f, 0.9f);
+                }
+            }
+
             TMP_Text label = GetButtonText(i);
 
             if (label == null)
                 continue;
+
+            label.color = Color.white;
+            label.outlineColor = new Color32(10, 10, 16, 235);
+            label.outlineWidth = 0.22f;
 
             int bestScore = PlayerPrefs.GetInt(GetBestScoreKey(locationNumber), 0);
 
@@ -303,17 +389,43 @@ public class MainMenu : MonoBehaviour
             }
             else if (!unlocked)
             {
-                label.text = "Уровень " + locationNumber + " 🔒\nРекорд: " + bestScore;
+                label.text = "Уровень " + locationNumber + " [Закрыто]\nРекорд: " + bestScore;
             }
             else if (selectedLocation == locationNumber)
             {
-                label.text = "▶ " + data.menuName + "\nРекорд: " + bestScore;
+                label.text = "> " + data.menuName + "\nРекорд: " + bestScore;
             }
             else
             {
                 label.text = data.menuName + "\nРекорд: " + bestScore;
             }
         }
+
+        int previewLocation = IsLocationPlayable(selectedLocation) ? selectedLocation : GetHighestPlayableLocation();
+        UpdateLocationPreview(previewLocation);
+    }
+
+    public void UpdateLocationPreview(int locationNumber)
+    {
+        LevelData data = GetLevelData(locationNumber);
+        if (data == null)
+            return;
+
+        if (locationPreviewImage != null)
+        {
+            Sprite preview = data.menuPreviewImage != null ? data.menuPreviewImage : data.introImage;
+            if (preview != null)
+            {
+                locationPreviewImage.sprite = preview;
+                locationPreviewImage.color = Color.white;
+            }
+        }
+
+        if (locationPreviewTitle != null)
+            locationPreviewTitle.text = data.levelTitle;
+
+        if (locationPreviewSubtitle != null)
+            locationPreviewSubtitle.text = data.levelSubtitle;
     }
 
     private TMP_Text GetButtonText(int index)
@@ -348,5 +460,6 @@ public class MainMenu : MonoBehaviour
         PlayerPrefs.Save();
 
         UpdateLocationButtons();
+        UpdateLocationPreview(GetHighestPlayableLocation());
     }
 }

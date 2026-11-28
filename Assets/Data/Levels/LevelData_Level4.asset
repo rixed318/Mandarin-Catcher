@@ -15,16 +15,39 @@ MonoBehaviour:
   locationNumber: 4
   sceneName: Level 4
   menuName: "\u0421\u043E\u043B\u043D\u0435\u0447\u043D\u0430\u044F \u0440\u043E\u0449\u0430"
-  menuPreviewImage: {fileID: 0}
-  levelTitle: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C 4 \u2014 \u0421\u043E\u043B\u043D\u0435\u0447\u043D\u0430\u044F \u0440\u043E\u0449\u0430"
-  levelSubtitle: "\u0422\u0435\u043F\u043B\u043E \u043F\u043E\u043B\u0443\u0434\u0435\u043D\u043D\u043E\u0433\u043E \u0441\u043E\u043B\u043D\u0446\u0430"
-  levelLore: "\u0413\u0443\u0441\u0442\u044B\u0435 \u0432\u0435\u0442\u0432\u0438 \u0441\u043A\u0440\u044B\u0432\u0430\u044E\u0442 \u043D\u0435\u0431\u043E, \u043D\u043E \u0437\u043E\u043B\u043E\u0442\u0438\u0441\u0442\u044B\u0435 \u043F\u043B\u043E\u0434\u044B \u043E\u0437\u0430\u0440\u044F\u044E\u0442 \u043B\u0435\u0441\u043D\u0443\u044E \u043F\u043E\u043B\u044F\u043D\u0443.\\n\u0422\u0435\u043D\u044C \u043D\u0430 \u0437\u0435\u043C\u043B\u0435 \u0434\u0435\u0440\u0436\u0438\u0442\u0441\u044F \u0432\u0441\u0451 \u043C\u0435\u043D\u044C\u0448\u0435 \u2014 \u0440\u0435\u0430\u043A\u0446\u0438\u044F \u0440\u0435\u0448\u0430\u0435\u0442 \u0432\u0441\u0451."
-  introImage: {fileID: 0}
+  menuPreviewImage: {fileID: 21300000, guid: d515d7c66eb81252e9fd3aabd1e38492, type: 3}
+  levelTitle: "\u0423\u0440\u043E\u0432\u0435\u043D\u044C 4 \u2014 \u0421\u043E\u043B\u043D\u0435\u0447\u043D\u0430\u044F
+    \u0440\u043E\u0449\u0430"
+  levelSubtitle: "\u0422\u0435\u043F\u043B\u043E \u043F\u043E\u043B\u0443\u0434\u0435\u043D\u043D\u043E\u0433\u043E
+    \u0441\u043E\u043B\u043D\u0446\u0430"
+  levelLore: "\u0412 \u0421\u043E\u043B\u043D\u0435\u0447\u043D\u043E\u0439 \u0440\u043E\u0449\u0435
+    \u043A\u0440\u043E\u043D\u044B \u0434\u0435\u0440\u0435\u0432\u044C\u0435\u0432
+    \u043F\u043E\u043B\u043D\u044B \u0441\u043F\u0435\u043B\u044B\u0445 \u043F\u043B\u043E\u0434\u043E\u0432,
+    \u043D\u043E \u0434\u044B\u0445\u0430\u043D\u0438\u0435 \u0421\u0435\u0440\u043E\u0439
+    \u041F\u0435\u043B\u0435\u043D\u044B \u0443\u0436\u0435 \u043A\u0430\u0441\u0430\u0435\u0442\u0441\u044F
+    \u043D\u0435\u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u0438\u0437 \u043D\u0438\u0445.\n\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439
+    \u0440\u044B\u0432\u043E\u043A (Shift), \u0447\u0442\u043E\u0431\u044B \u0443\u0441\u043F\u0435\u0432\u0430\u0442\u044C
+    \u0437\u0430 \u0434\u0430\u043B\u0451\u043A\u0438\u043C\u0438 \u043F\u043B\u043E\u0434\u0430\u043C\u0438!"
+  introImage: {fileID: 21300000, guid: d515d7c66eb81252e9fd3aabd1e38492, type: 3}
   normalItemName: "\u041C\u0430\u043D\u0434\u0430\u0440\u0438\u043D"
   goldItemName: "\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u043C\u0430\u043D\u0434\u0430\u0440\u0438\u043D"
   badItemName: "\u0413\u043D\u0438\u043B\u043E\u0439 \u043C\u0430\u043D\u0434\u0430\u0440\u0438\u043D"
   normalMaterial: {fileID: 2100000, guid: b6e624450010b4f46bcdc99673ef3b90, type: 2}
   goldMaterial: {fileID: 2100000, guid: 1c219aa331645654393ee9f1f817c164, type: 2}
   rottenMaterial: {fileID: 2100000, guid: efe1beffef3fc824999c515c9869b253, type: 2}
+  normalSprite: {fileID: 21300000, guid: 25f55aef618399e4aba01fbc8ae9ffc4, type: 3}
+  goldSprite: {fileID: 21300000, guid: aa579806464df2ec9ae981148644aa5d, type: 3}
+  rottenSprite: {fileID: 21300000, guid: aa704789a35caaf1fa8bd4c505767fce, type: 3}
+  groundSprite: {fileID: 21300000, guid: da6d12c0e7f89950fbb34849f9003eb9, type: 3}
+  wallSprite: {fileID: 21300000, guid: 723634651d335c989b8bab2e5b69b86a, type: 3}
   levelMusic: {fileID: 8300000, guid: a00112233445566778899aabbccdde04, type: 3}
-  cameraBackgroundColor: {r: 0.22, g: 0.42, b: 0.32, a: 1}
+  cameraBackgroundColor: {r: 0.24, g: 0.44, b: 0.26, a: 1}
+  accentColor: {r: 1, g: 0.78, b: 0.22, a: 1}
+  unlockScore: 55
+  pointsPerStage: 5
+  maxStage: 10
+  speedMultiplier: 1.06
+  warningMultiplier: 0.95
+  goldChanceBonus: 0.06
+  rottenChanceBonus: 0.02
+  windStrength: 0

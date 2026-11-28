@@ -31,12 +31,20 @@ public class scrMandarin : MonoBehaviour
     [SerializeField] private Material goldMaterial;
     [SerializeField] private Material rottenMaterial;
 
+    [Header("2D Sprites")]
+    [SerializeField] private Sprite normalSprite;
+    [SerializeField] private Sprite goldSprite;
+    [SerializeField] private Sprite rottenSprite;
+    [SerializeField] private float fallRotationSpeed = 95f;
+
     private Rigidbody2D _rb;
     private CircleCollider2D _collider;
     private MeshRenderer _meshRenderer;
+    private SpriteRenderer _spriteRenderer;
 
     private MandarinType currentType;
     private float targetX;
+    private float spinDirection = 1f;
     private bool isFalling;
 
     private void Awake()
@@ -44,6 +52,7 @@ public class scrMandarin : MonoBehaviour
         _rb = GetComponent<Rigidbody2D>();
         _collider = GetComponent<CircleCollider2D>();
         _meshRenderer = GetComponent<MeshRenderer>();
+        _spriteRenderer = GetComponent<SpriteRenderer>();
 
         if (player == null)
         {
@@ -117,16 +126,35 @@ public class scrMandarin : MonoBehaviour
         if (!isFalling)
             return;
 
-        if (GameManager2D.Instance != null && GameManager2D.Instance.IsGameOver)
+        if (GameManager2D.Instance != null && (GameManager2D.Instance.IsGameOver || GameManager2D.Instance.IsPaused))
             return;
 
         float speed = 3f;
+        float wind = 0f;
 
         if (GameManager2D.Instance != null)
+        {
             speed = GameManager2D.Instance.MandarinSpeed;
+            wind = GameManager2D.Instance.WindStrength;
+        }
 
-        Vector2 nextPosition = _rb.position + Vector2.down * speed * Time.fixedDeltaTime;
+        float windOffset = 0f;
+        if (wind > 0.01f)
+            windOffset = Mathf.Sin(Time.time * 2.4f + targetX) * wind * Time.fixedDeltaTime;
+
+        Vector2 nextPosition = _rb.position + new Vector2(windOffset, -speed * Time.fixedDeltaTime);
+        nextPosition.x = Mathf.Clamp(nextPosition.x, minX, maxX);
         _rb.MovePosition(nextPosition);
+
+        float rotSpeed = currentType == MandarinType.Gold ? fallRotationSpeed * 1.4f : fallRotationSpeed;
+        transform.Rotate(0f, 0f, spinDirection * rotSpeed * Time.fixedDeltaTime);
+
+        if (warningShadow != null && warningShadow.gameObject.activeSelf)
+        {
+            Vector3 sp = warningShadow.transform.position;
+            sp.x = nextPosition.x;
+            warningShadow.transform.position = sp;
+        }
     }
 
     private void StartWarning()
@@ -147,6 +175,11 @@ public class scrMandarin : MonoBehaviour
         if (_meshRenderer != null)
             _meshRenderer.enabled = false;
 
+        if (_spriteRenderer != null)
+            _spriteRenderer.enabled = false;
+
+        transform.rotation = Quaternion.identity;
+
         if (warningShadow != null)
         {
             warningShadow.gameObject.SetActive(true);
@@ -159,16 +192,21 @@ public class scrMandarin : MonoBehaviour
     private void StartFalling()
     {
         isFalling = true;
+        spinDirection = Random.value > 0.5f ? 1f : -1f;
 
         transform.position = new Vector3(targetX, spawnY, transform.position.z);
+        transform.rotation = Quaternion.identity;
 
-        ApplyMaterial();
+        bool usingSprite = ApplyVisuals();
 
         if (_collider != null)
             _collider.enabled = true;
 
+        if (_spriteRenderer != null)
+            _spriteRenderer.enabled = usingSprite;
+
         if (_meshRenderer != null)
-            _meshRenderer.enabled = true;
+            _meshRenderer.enabled = !usingSprite;
 
         if (warningShadow != null)
             warningShadow.gameObject.SetActive(false);
@@ -200,18 +238,27 @@ public class scrMandarin : MonoBehaviour
     private MandarinType ChooseMandarinType()
     {
         int stage = 1;
+        float goldBonus = 0f;
+        float rottenBonus = 0f;
 
         if (GameManager2D.Instance != null)
+        {
             stage = GameManager2D.Instance.Level;
+            if (GameManager2D.Instance.CurrentLevelData != null)
+            {
+                goldBonus = GameManager2D.Instance.CurrentLevelData.goldChanceBonus;
+                rottenBonus = GameManager2D.Instance.CurrentLevelData.rottenChanceBonus;
+            }
+        }
 
         float goldChance = 0f;
         float rottenChance = 0f;
 
         if (stage >= 3)
-            goldChance = Mathf.Min(0.12f + (stage - 3) * 0.02f, 0.26f);
+            goldChance = Mathf.Min(0.12f + (stage - 3) * 0.02f + goldBonus, 0.35f);
 
         if (stage >= 4)
-            rottenChance = Mathf.Min(0.08f + (stage - 4) * 0.02f, 0.22f);
+            rottenChance = Mathf.Min(0.08f + (stage - 4) * 0.02f + rottenBonus, 0.30f);
 
         float roll = Random.value;
 
@@ -224,15 +271,27 @@ public class scrMandarin : MonoBehaviour
         return MandarinType.Normal;
     }
 
-    private void ApplyMaterial()
+    private bool ApplyVisuals()
     {
+        LevelData data = GameManager2D.Instance != null ? GameManager2D.Instance.CurrentLevelData : null;
+
+        Sprite targetSprite = null;
+        if (currentType == MandarinType.Normal)
+            targetSprite = data != null && data.normalSprite != null ? data.normalSprite : normalSprite;
+        else if (currentType == MandarinType.Gold)
+            targetSprite = data != null && data.goldSprite != null ? data.goldSprite : goldSprite;
+        else if (currentType == MandarinType.Rotten)
+            targetSprite = data != null && data.rottenSprite != null ? data.rottenSprite : rottenSprite;
+
+        if (_spriteRenderer != null && targetSprite != null)
+        {
+            _spriteRenderer.sprite = targetSprite;
+            _spriteRenderer.color = Color.white;
+            return true;
+        }
+
         if (_meshRenderer == null)
-            return;
-
-        LevelData data = null;
-
-        if (GameManager2D.Instance != null)
-            data = GameManager2D.Instance.CurrentLevelData;
+            return false;
 
         Material targetMaterial = null;
 
@@ -247,6 +306,8 @@ public class scrMandarin : MonoBehaviour
 
         if (targetMaterial != null)
             _meshRenderer.material = targetMaterial;
+
+        return false;
     }
 
     private void HideMandarin()
@@ -258,6 +319,11 @@ public class scrMandarin : MonoBehaviour
 
         if (_meshRenderer != null)
             _meshRenderer.enabled = false;
+
+        if (_spriteRenderer != null)
+            _spriteRenderer.enabled = false;
+
+        transform.rotation = Quaternion.identity;
 
         if (warningShadow != null)
             warningShadow.gameObject.SetActive(false);
@@ -315,7 +381,7 @@ public class scrMandarin : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             if (GameManager2D.Instance != null)
-                GameManager2D.Instance.MandarinCaught(currentType);
+                GameManager2D.Instance.MandarinCaught(currentType, transform.position);
 
             isFalling = false;
         }
@@ -323,7 +389,7 @@ public class scrMandarin : MonoBehaviour
         if (other.CompareTag("Finish"))
         {
             if (GameManager2D.Instance != null)
-                GameManager2D.Instance.MandarinMissed(currentType);
+                GameManager2D.Instance.MandarinMissed(currentType, transform.position);
 
             isFalling = false;
         }
